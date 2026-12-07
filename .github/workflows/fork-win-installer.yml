@@ -1,0 +1,83 @@
+name: Fork Windows Installer
+
+# Builds an unsigned Windows installer for this fork and uploads it as a run artifact; publishes nothing.
+# The runner brings Rust and MSVC, which local Windows machines may lack.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to stamp on the build (match or exceed the installed Orca so it does not offer a downgrade update)
+        required: true
+        type: string
+        default: 1.4.292
+
+permissions:
+  contents: read
+
+jobs:
+  build-win:
+    if: github.repository == 'doiska/orca'
+    runs-on: windows-2022
+    timeout-minutes: 120
+    env:
+      ORCA_BACKGROUND_LAUNCH: '1'
+      NODE_OPTIONS: --max-old-space-size=4096
+      ORCA_LOCAL_BUILD_VERSION: ${{ inputs.version }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      # pnpm must be on PATH before setup-node so setup-node can locate the store.
+      - name: Setup pnpm
+        uses: pnpm/setup@v2
+        with:
+          install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          check-latest: true
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            mobile/pnpm-lock.yaml
+
+      - name: Install dependencies
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 10
+          max_attempts: 3
+          retry_wait_seconds: 30
+          command: pnpm install --frozen-lockfile
+
+      # Build required out/mobile-web from mobile's React Native/Expo install.
+      - uses: ./.github/actions/install-mobile-dependencies
+
+      - name: Build app
+        shell: bash
+        run: pnpm build:release
+
+      - name: Package Windows installer without publishing
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 30
+          max_attempts: 2
+          retry_wait_seconds: 30
+          command: node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=electron; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; pnpm exec electron-builder --config config/electron-builder.config.cjs --win --publish never
+        env:
+          ORCA_BUILD_COMMIT: ${{ github.sha }}
+          ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1'
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: orca-windows-setup-${{ inputs.version }}
+          path: dist/orca-windows-setup.exe
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
