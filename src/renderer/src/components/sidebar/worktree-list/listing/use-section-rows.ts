@@ -150,6 +150,8 @@ export function useSidebarSectionRows(args: SectionRowsArgs) {
   const prCacheForPlan = args.groupBy === 'pr-status' ? args.prCache : null
   const workspaceStatusesForPlan =
     args.groupBy === 'workspace-status' ? args.workspaceStatuses : EMPTY_WORKSPACE_STATUSES
+  const allWorkspaceCollections = useAppStore((s) => s.workspaceCollections)
+  const workspaceCollections = args.groupBy === 'repo' ? allWorkspaceCollections : undefined
   const rowPlan = useMemo(
     () =>
       planSidebarRows({
@@ -178,7 +180,8 @@ export function useSidebarSectionRows(args: SectionRowsArgs) {
         pinnedDisplayPolicy,
         filterRepoIds: args.filterRepoIds,
         hiddenProjects: indexHiddenProjects(repos, defaultHostId),
-        omitLaneHeaders: groupByHost
+        omitLaneHeaders: groupByHost,
+        workspaceCollections
       }),
     [
       args.groupBy,
@@ -205,7 +208,8 @@ export function useSidebarSectionRows(args: SectionRowsArgs) {
       pendingCreations,
       hostLabelById,
       pinnedDisplayPolicy,
-      args.filterRepoIds
+      args.filterRepoIds,
+      workspaceCollections
     ]
   )
   const effectiveCollapsedGroups = useEffectiveCollapsedGroups({
@@ -226,7 +230,8 @@ export function useSidebarSectionRows(args: SectionRowsArgs) {
     projectGroups: args.visibleProjectGroupsForRows,
     projectGrouping: args.projectGrouping,
     folderWorkspaces: args.visibleFolderWorkspacesForRows,
-    defaultHostId
+    defaultHostId,
+    workspaceCollections
   })
   const rowCollapsedGroups = useMemo(
     () =>

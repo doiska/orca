@@ -15,12 +15,14 @@ import type { WorktreeCreationRequest } from '@/lib/workspace/creation/pending-w
 import { resolveComposerBranchNameOverrideForCreate } from '../../../../../shared/new-workspace/composer-branch-selection'
 import { resolveFolderSetupSupported } from '@/lib/workspace/creation/setup/folder-setup-support'
 import { translate } from '@/i18n/i18n'
+import { getPromptWorkspaceTitle } from '../../../../../shared/workspace/naming/prompt-workspace-title'
 import { resolveWorktreeCreateBaseBranch } from '@/runtime/source-control/worktree-creation/worktree-create-base'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { PendingSmartGitHubSubmitResolution } from '../linked-work-items/source-selection-decisions'
 
 export function useQuickSubmitPreparation(input: QuickSubmitPreparationInput) {
   const {
+    agentPrompt,
     branchAutoNameRef,
     branchIntent,
     branchNameOverridePreservesNameEdits,
@@ -202,6 +204,9 @@ export function useQuickSubmitPreparation(input: QuickSubmitPreparationInput) {
         !createDisplayName
 
       const trimmedNote = note.trim()
+      const launchPrompt = agentPrompt.trim()
+      // A blank name with a prompt titles the workspace from its first words until the first-work rename names it.
+      const promptTitle = name.trim() ? '' : getPromptWorkspaceTitle(launchPrompt)
 
       return Object.assign(source, {
         effectiveSetupDecision,
@@ -216,12 +221,14 @@ export function useQuickSubmitPreparation(input: QuickSubmitPreparationInput) {
             ? branchIntent
             : undefined,
         submitBaseBranch,
-        createDisplayName,
+        createDisplayName: createDisplayName || promptTitle || undefined,
         pendingFirstAgentMessageRename,
-        trimmedNote
+        trimmedNote,
+        launchPrompt
       })
     },
     [
+      agentPrompt,
       branchNameOverridePreservesNameEdits,
       branchIntent,
       checkedHooksContextKey,

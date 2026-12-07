@@ -1,3 +1,4 @@
+import { normalizeWorkspaceCollections } from '../../../../../shared/workspace/collections/workspace-collections'
 import { normalizeStatusBarUsageFormat } from '../../../../../shared/status-bar/status-bar-usage-format'
 import type { UISlice, UISliceGet, UISliceSet } from './ui-slice-contract'
 import type { AppState } from '../../types'
@@ -145,6 +146,7 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
           showAgentModels: ui.showAgentModels === true,
           agentActivityDisplayMode: normalizeAgentActivityDisplayMode(ui.agentActivityDisplayMode),
           workspaceStatuses: normalizeWorkspaceStatuses(ui.workspaceStatuses),
+          workspaceCollections: normalizeWorkspaceCollections(ui.workspaceCollections),
           workspaceBoardOpacity: clampWorkspaceBoardOpacity(ui.workspaceBoardOpacity),
           workspaceBoardColumnWidth: clampWorkspaceBoardColumnWidth(ui.workspaceBoardColumnWidth),
           syncTaskStatusFromWorkspaceBoard: ui.syncTaskStatusFromWorkspaceBoard === true,

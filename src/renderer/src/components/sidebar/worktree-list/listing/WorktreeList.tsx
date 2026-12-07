@@ -1,5 +1,6 @@
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import React, { useCallback, useMemo } from 'react'
+import { WorkspaceCollectionDialogHost } from '../../workspace-collections/WorkspaceCollectionDialogHost'
 import { createPortal } from 'react-dom'
 import { useAppStore } from '@/store'
 import { selectSidebarChildrenByParentIdentity } from '@/store/slices/worktrees/metadata/cross-store-lineage-parents'
@@ -407,6 +408,7 @@ const WorktreeList = React.memo(function WorktreeList({
         scrollOffsetRef={scrollOffsetRef}
         scrollAnchorRef={scrollAnchorRef}
       />
+      <WorkspaceCollectionDialogHost />
     </>
   )
 })

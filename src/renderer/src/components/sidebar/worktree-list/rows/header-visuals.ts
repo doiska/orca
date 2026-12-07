@@ -1,4 +1,4 @@
-import { CircleX, FolderTree, List, Pin } from 'lucide-react'
+import { CircleX, Folder, FolderTree, List, Pin } from 'lucide-react'
 import type React from 'react'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -55,6 +55,11 @@ const PROJECT_GROUP_META = {
   icon: FolderTree
 } as const
 
+const WORKSPACE_COLLECTION_META = {
+  tone: 'text-muted-foreground',
+  icon: Folder
+} as const
+
 const PINNED_GROUP_META = {
   get label() {
     return translate('auto.components.sidebar.worktree.list.groups.4aeefc5996', 'Pinned')
@@ -91,6 +96,8 @@ export function getSidebarHeaderVisual(
       return ALL_GROUP_META
     case 'project':
       return PROJECT_GROUP_META
+    case 'workspace-collection':
+      return WORKSPACE_COLLECTION_META
     case 'pr-status':
       return PR_GROUP_META[icon.prGroup]
     case 'workspace-status': {

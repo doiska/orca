@@ -6,6 +6,10 @@ import type { Repo } from '../repository/repo-types'
 import type { DetectedWorktree, WorkspaceStatus, Worktree } from '../worktree/types'
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import type { PRGroupKey } from '../workspace-view/workspace-pr-groups'
+import type {
+  WorkspaceCollection,
+  WorkspaceCollectionBlock
+} from '../workspace/collections/workspace-collections'
 
 export type WorktreeGroupBy = 'none' | 'workspace-status' | 'repo' | 'pr-status' | 'host'
 /** How rows group before host sections wrap them; Host plans its rows flat. */
@@ -44,6 +48,7 @@ export type SidebarHeaderIcon =
   | { kind: 'project' }
   | { kind: 'pr-status'; prGroup: PRGroupKey }
   | { kind: 'workspace-status'; status: WorkspaceStatus }
+  | { kind: 'workspace-collection' }
 
 /** A worktree's PR lane, read by each client from its own PR facts. */
 export type SidebarPRGroupReader = (worktree: Worktree) => PRGroupKey
@@ -59,6 +64,12 @@ export type GroupHeaderRow = {
   repo?: Repo
   projectGroup?: ProjectGroup | { id: null; name: 'Ungrouped'; tabOrder: number }
   projectGroupDepth?: number
+  /** A user-made folder inside a project; its rows nest one level deeper than the folder. */
+  workspaceCollection?: WorkspaceCollection
+  /** The folder's resolved color (explicit or automatic). */
+  workspaceCollectionColor?: string
+  /** This row's slice of the frame around its top-level folder. */
+  collectionBlock?: WorkspaceCollectionBlock
   hostId?: ExecutionHostId
   /** A project checked out on several hosts: each host's own registration, one header per host section. */
   hostRepos?: ReadonlyMap<ExecutionHostId, Repo>
@@ -89,6 +100,8 @@ export type WorktreeRow = {
   lineageDescendantIdentities?: WorktreeLineageSource
   hostContextLabel?: string
   showProjectName?: boolean
+  /** This row's slice of the frame around its top-level folder. */
+  collectionBlock?: WorkspaceCollectionBlock
 }
 
 export type ImportedWorktreesCardCandidate = {

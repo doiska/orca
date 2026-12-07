@@ -3,6 +3,7 @@ import {
   CircleX,
   Eye,
   EyeOff,
+  FolderClosed,
   FolderInput,
   FolderTree,
   // `Shapes` is lucide-react's own export name; exempted in config/oxlint-anti-slop.json.
@@ -36,6 +37,7 @@ import {
 } from '../../../../../../shared/worktree/visibility/external-worktree-visibility'
 import { setProjectHidden } from '../../hidden-projects/set-project-hidden'
 import { stopRepoHeaderMenuEvent } from './header-event-guards'
+import { openWorkspaceCollectionDialog } from '../../workspace-collections/WorkspaceCollectionDialogHost'
 import type { RepoHeaderProjectActions } from './repo-header-project-actions'
 
 function getWorktreeVisibilityMenuLabel(
@@ -100,6 +102,16 @@ export function RepoHeaderProjectActionsMenuContent({
         <DropdownMenuItem onSelect={() => actions.onOpenWorktreeVisibility(repo)}>
           <Eye className="size-3.5" />
           {getWorktreeVisibilityMenuLabel(repo, actions.getWorktreeVisibilityDefaults(repo), t)}
+        </DropdownMenuItem>
+      ) : null}
+      {isGitRepoKind(repo) ? (
+        <DropdownMenuItem
+          onSelect={() =>
+            openWorkspaceCollectionDialog({ kind: 'create', projectId: repo.id, parentId: null })
+          }
+        >
+          <FolderClosed className="size-3.5" />
+          {t('sidebar.workspaceCollection.newFolderInProject', 'New Workspace Folder…')}
         </DropdownMenuItem>
       ) : null}
       <DropdownMenuItem onSelect={() => actions.onCreateGroupFromRepo(repo)}>

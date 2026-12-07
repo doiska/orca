@@ -7,6 +7,8 @@ import {
   updateWorkspaceKanbanSidebarDropTargetVisual
 } from '../../workspace-board/drag/workspace-kanban-sidebar-drop'
 import { updateSidebarDragPreviewPosition } from './worktree-sidebar-pointer-drag-dom'
+import { getPointerCollectionDropTarget, setCollectionDropHighlight } from './collection-target'
+import { canDropWorktreesIntoCollection } from '../../workspace-collections/workspace-collection-actions'
 import { getPointerDropStatusTarget, shouldPreferSidebarStatusDropTarget } from './status-target'
 import type {
   ShouldShowWorkspaceBoardDropIndicator,
@@ -133,6 +135,19 @@ export function flushWorktreePointerDragFrame(args: WorktreePointerDragFrameArgs
   }
 
   const sidebarContainer = ctx.scrollRef.current
+  const collectionHit = getPointerCollectionDropTarget({
+    container: sidebarContainer,
+    x: drag.currentX,
+    y: drag.currentY
+  })
+  if (collectionHit && canDropWorktreesIntoCollection(drag.draggedIds, collectionHit.target)) {
+    drag.reorderIntent = null
+    drag.latestStatusDropTarget = null
+    setCollectionDropHighlight(sidebarContainer, collectionHit.element)
+    clearInsertionLine(args)
+    return
+  }
+  setCollectionDropHighlight(sidebarContainer, null)
   const preferredStatusTarget = ctx.getEligibleLineageDropTarget(
     sidebarContainer
       ? getPointerDropStatusTarget({

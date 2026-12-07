@@ -5,6 +5,8 @@ import type { AppState } from '../../store/types'
 
 type NewWorkspaceShortcutModalData = {
   telemetrySource: 'shortcut'
+  /** Mod+N creates right away with the composer's defaults. */
+  autoCreate: true
   prefilledName?: string
   linkedWorkItem?: LinkedWorkItemSummary
 }
@@ -15,11 +17,12 @@ export function buildNewWorkspaceShortcutModalData(
   const linearIssue =
     state.activeView === 'tasks' ? (state.taskPageData.openLinearIssue ?? null) : null
   if (!linearIssue) {
-    return { telemetrySource: 'shortcut' }
+    return { telemetrySource: 'shortcut', autoCreate: true }
   }
 
   return {
     telemetrySource: 'shortcut',
+    autoCreate: true,
     prefilledName: getLinearIssueWorkspaceName(linearIssue),
     // Cmd+N from a Linear issue mirrors its Start-workspace action with source context.
     linkedWorkItem: buildLinearWorkspaceSource(linearIssue)

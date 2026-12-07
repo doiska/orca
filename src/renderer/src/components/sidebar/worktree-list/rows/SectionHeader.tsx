@@ -47,6 +47,14 @@ import { shouldIgnoreRepoHeaderToggle, toggleSectionHeaderCollapse } from './hea
 import { SectionHeaderCollapseAffordance } from './SectionHeaderCollapseAffordance'
 import { getWorktreeOptionId } from './option-dom'
 import type { SectionHeaderRowContext } from './section-header-row-context'
+import {
+  COLLECTION_DROP_ACTIVE_CLASS,
+  getCollectionIconProps,
+  getHeaderTitleTone,
+  getSectionHeaderDropProps
+} from './header-drop-handlers'
+import { CollectionFrame, WorkspaceCollectionCount } from './CollectionFrame'
+import { WorkspaceCollectionHeaderMenu } from '../../workspace-collections/WorkspaceCollectionHeaderMenu'
 import type { Translate } from '@/i18n/use-translate'
 
 export function renderWorktreeSectionHeaderRow(
@@ -67,6 +75,9 @@ export function renderWorktreeSectionHeaderRow(
   const { headerDrag } = ctx
   const isRepoHeader = ctx.groupBy === 'repo' && row.repo !== undefined
   const isProjectGroupHeader = ctx.groupBy === 'repo' && row.projectGroup !== undefined
+  const workspaceCollection = ctx.groupBy === 'repo' ? row.workspaceCollection : undefined
+  // Project, project-group and folder headers form the indented project tree.
+  const isTreeHeader = isRepoHeader || isProjectGroupHeader || workspaceCollection !== undefined
   const usesRootProjectDrag = Boolean(
     headerDrag.rootProjectHeaderKeys && (row.projectGroupDepth ?? 0) === 0
   )
@@ -138,7 +149,7 @@ export function renderWorktreeSectionHeaderRow(
   const sectionPaddingLeft = isPinnedHeader
     ? PINNED_SECTION_HEADER_PADDING_LEFT
     : WORKTREE_SECTION_HEADER_PADDING_LEFT
-  const headerTitleTone = isPinnedHeader ? 'font-medium text-muted-foreground' : 'font-semibold'
+  const headerTitleTone = getHeaderTitleTone(isPinnedHeader, workspaceCollection !== undefined)
   const headerVisual = getSidebarHeaderVisual(row.icon, ctx.workspaceStatuses, t)
   const label = translateWorkspaceStatusHeaderLabel(
     headerWorkspaceStatus,
@@ -172,8 +183,7 @@ export function renderWorktreeSectionHeaderRow(
     toggleSectionHeaderCollapse(event, { collapseKey, canToggle }, ctx)
   // Why: repo/project/status/pinned share compact section chrome; flat "All" stays a simple label.
   const showHeaderCollapseAffordance =
-    row.count > 0 &&
-    (isRepoHeader || isProjectGroupHeader || headerWorkspaceStatus !== null || isPinnedHeader)
+    row.count > 0 && (isTreeHeader || headerWorkspaceStatus !== null || isPinnedHeader)
   const collapseAffordance = showHeaderCollapseAffordance ? (
     <SectionHeaderCollapseAffordance
       collapsed={isHeaderCollapsed}
@@ -206,6 +216,10 @@ export function renderWorktreeSectionHeaderRow(
       )}
       {...getStickyHeaderRowProps(isActiveStickyHeader, vItem.start, args.stickyPush)}
     >
+      <CollectionFrame
+        block={row.collectionBlock}
+        header={{ topSpacing: args.hasHeaderTopSpacing && !isActiveStickyHeader ? 4 : 0 }}
+      />
       <ProjectHeaderHostTooltip label={label} context={hostContext}>
         <div
           id={getWorktreeOptionId(row.key)}
@@ -246,6 +260,7 @@ export function renderWorktreeSectionHeaderRow(
           data-workspace-status={headerWorkspaceStatus ?? undefined}
           data-workspace-pin-drop-target={isPinnedHeader ? '' : undefined}
           className={cn(
+            COLLECTION_DROP_ACTIVE_CLASS,
             'group relative flex h-7 w-full items-center gap-1.5 pr-2 text-left transition-all',
             canToggle &&
               !(isDraggableRepoHeader || isDraggableProjectGroupHeader) &&
@@ -264,30 +279,11 @@ export function renderWorktreeSectionHeaderRow(
           )}
           style={{
             // Why: non-project headers like "All" are flat-list labels; don't reserve project hierarchy indent.
-            paddingLeft:
-              isRepoHeader || isProjectGroupHeader
-                ? getProjectGroupHeaderPaddingLeft(row.projectGroupDepth ?? 0)
-                : sectionPaddingLeft
+            paddingLeft: isTreeHeader
+              ? getProjectGroupHeaderPaddingLeft(row.projectGroupDepth ?? 0)
+              : sectionPaddingLeft
           }}
-          onDragOver={
-            isPinnedHeader
-              ? ctx.onWorkspacePinDragOver
-              : headerWorkspaceStatus
-                ? (event) => ctx.onWorkspaceStatusDragOver(event, headerWorkspaceStatus)
-                : undefined
-          }
-          onDragLeave={
-            isPinnedHeader
-              ? ctx.onWorkspacePinDragLeave
-              : headerWorkspaceStatus
-                ? ctx.onWorkspaceStatusDragLeave
-                : undefined
-          }
-          onDrop={
-            headerWorkspaceStatus
-              ? (event) => ctx.onWorkspaceStatusDrop(event, headerWorkspaceStatus)
-              : undefined
-          }
+          {...getSectionHeaderDropProps(ctx, row, isPinnedHeader, headerWorkspaceStatus)}
           onPointerDown={
             isDraggableRepoHeader && headerRepo
               ? (event) => headerDrag.repoDrag.onHandlePointerDown(event, headerRepo)
@@ -343,7 +339,9 @@ export function renderWorktreeSectionHeaderRow(
                     iconClassName="size-3.5"
                   />
                 ) : (
-                  <headerVisual.icon className="size-3" />
+                  <span {...getCollectionIconProps(row)}>
+                    <headerVisual.icon className="size-3" />
+                  </span>
                 )}
               </div>
             )}
@@ -355,6 +353,7 @@ export function renderWorktreeSectionHeaderRow(
                 </div>
                 {isPinnedHeader ? collapseAffordance : null}
                 {hostContext ? <ProjectHeaderHostLabel context={hostContext} /> : null}
+                <WorkspaceCollectionCount row={row} />
                 <RepoForkIndicator upstream={row.repo?.upstream} />
                 <FolderPathStatusIndicator status={projectGroupPathStatus} />
                 {isRepoHeader ? <RepoScanUnavailableIndicator repo={row.repo!} /> : null}
@@ -365,6 +364,7 @@ export function renderWorktreeSectionHeaderRow(
           {isPinnedHeader ? null : (
             <ProjectHeaderActions>
               {collapseAffordance}
+              <WorkspaceCollectionHeaderMenu collection={workspaceCollection} />
 
               {isProjectGroupHeader && !row.repo && projectGroupIdForHeader ? (
                 <ProjectGroupHeaderMenu

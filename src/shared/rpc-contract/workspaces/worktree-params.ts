@@ -62,6 +62,8 @@ export const WorktreeSet = lazyZodSchema(() =>
     sparsePresetId: OptionalString,
     baseRef: OptionalString,
     workspaceStatus: OptionalString,
+    /** Sent only to hosts advertising worktree.collection.v1; null moves the workspace out of its folder. */
+    collectionId: z.string().min(1).nullable().optional(),
     pushTarget: z
       .object({
         remoteName: z.string(),

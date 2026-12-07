@@ -7,6 +7,7 @@ import type { SetupConfig } from '../../../../../shared/workspace-setup/hooks/or
 import type { SetupAgentStartupPolicy } from '../../../../../shared/workspace-setup/orca-yaml-hook-types'
 import NewWorkspaceComposerCard from './NewWorkspaceComposerCard'
 import type { ComposerSetupFailure } from './new-workspace-composer-card-props'
+import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 
 const REPO: Repo = {
   id: 'orca-fixture-repo',
@@ -91,7 +92,9 @@ function ComposerDialogHarness({
   initialNote = '',
   initialParentId = null,
   setupFailure = null,
-  presets = PRESETS_32
+  presets = PRESETS_32,
+  quickAgent = null,
+  initialPrompt = ''
 }: {
   repo?: Repo
   initialAdvancedOpen?: boolean
@@ -101,7 +104,10 @@ function ComposerDialogHarness({
   initialParentId?: string | null
   setupFailure?: ComposerSetupFailure | null
   presets?: SparsePreset[]
+  quickAgent?: TuiAgent | null
+  initialPrompt?: string
 }): React.JSX.Element {
+  const [agentPrompt, setAgentPrompt] = useState(initialPrompt)
   const [name, setName] = useState('')
   const [advancedOpen, setAdvancedOpen] = useState(initialAdvancedOpen)
   const [branch, setBranch] = useState<string | undefined>(initialBranch)
@@ -122,7 +128,9 @@ function ComposerDialogHarness({
       </div>
       <NewWorkspaceComposerCard
         contentClassName="-mx-2 flex-1 overflow-y-auto px-2 pb-1 scrollbar-sleek"
-        quickAgent={null}
+        quickAgent={quickAgent}
+        agentPrompt={agentPrompt}
+        onAgentPromptChange={setAgentPrompt}
         onQuickAgentChange={() => {}}
         eligibleRepos={[repo]}
         selectedRepo={repo}
@@ -254,4 +262,22 @@ export const nestUnderPicker32Items = defineFixture({
     trigger?.click()
     await new Promise((resolve) => setTimeout(resolve, 250))
   }
+})
+
+// The composer with an agent: the prompt leads, and a blank name takes its first words.
+export const promptFirst = defineFixture({
+  width: 512,
+  store: {
+    repos: [REPO],
+    worktreesByRepo: { [REPO.id]: WORKTREES_32 },
+    sparsePresetsByRepo: { [REPO.id]: PRESETS_32 },
+    sparsePresetsLoadStatusByRepo: { [REPO.id]: 'loaded' }
+  },
+  render: () => (
+    <ComposerDialogHarness
+      initialAdvancedOpen={false}
+      quickAgent="codex"
+      initialPrompt="Widen the parry window when stagger ends, and add a test for the frame boundary."
+    />
+  )
 })

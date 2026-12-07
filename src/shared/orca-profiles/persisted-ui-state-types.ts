@@ -1,3 +1,4 @@
+import type { WorkspaceCollection } from '../workspace/collections/workspace-collections'
 import type { GitHistoryRefs } from '../git/history/git-history-types'
 import type { BotChatFold } from '../bots/bot-chat-tree'
 import type { BotItemActivityMark } from '../bots/bot-item-activity-marks'
@@ -148,6 +149,8 @@ export type PersistedUIState = {
   showAgentModels?: boolean
   agentActivityDisplayMode?: AgentActivityDisplayMode
   workspaceStatuses?: WorkspaceStatusDefinition[]
+  /** User-made sidebar folders inside projects; see WorktreeMeta.collectionId. */
+  workspaceCollections?: WorkspaceCollection[]
   workspaceBoardOpacity?: number
   workspaceBoardColumnWidth?: number
   /** Dragged cap on the sidebar Bots section in px; absent or null keeps the default 40% cap. */

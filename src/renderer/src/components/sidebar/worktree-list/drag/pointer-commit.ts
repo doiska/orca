@@ -15,6 +15,8 @@ import type {
 } from './drop-commit-context'
 import type { WorktreeSidebarStatusDropTarget } from './worktree-sidebar-drop-preview'
 import { NO_WORKTREE_SIDEBAR_DROP_TARGET, type WorktreePointerDrag } from './row-state'
+import { getPointerCollectionDropTarget } from './collection-target'
+import { dropWorktreesIntoCollection } from '../../workspace-collections/workspace-collection-actions'
 
 type PointerDropCommitArgs = {
   event: PointerEvent
@@ -79,6 +81,15 @@ export function commitWorktreePointerDrop(args: PointerDropCommitArgs): void {
       groups: getWorkspaceKanbanSidebarDropGroups()
     })
   } else {
+    const collectionHit = getPointerCollectionDropTarget({
+      container: ctx.scrollRef.current,
+      x: event.clientX,
+      y: event.clientY
+    })
+    if (collectionHit && dropWorktreesIntoCollection(drag.draggedIds, collectionHit.target)) {
+      ctx.clearWorktreeDrag()
+      return
+    }
     const preferredStatusTarget = ctx.getEligibleLineageDropTarget(
       ctx.scrollRef.current
         ? getPointerDropStatusTarget({

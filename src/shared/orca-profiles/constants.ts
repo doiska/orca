@@ -175,6 +175,7 @@ export function getDefaultUIState(): PersistedUIState {
     showAgentModels: false,
     agentActivityDisplayMode: DEFAULT_AGENT_ACTIVITY_DISPLAY_MODE,
     workspaceStatuses: cloneDefaultWorkspaceStatuses(),
+    workspaceCollections: [],
     workspaceBoardOpacity: 1,
     workspaceBoardColumnWidth: 308,
     syncTaskStatusFromWorkspaceBoard: false,

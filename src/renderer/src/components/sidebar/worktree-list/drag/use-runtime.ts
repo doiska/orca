@@ -8,6 +8,7 @@ import type {
   WorktreeSidebarDragSession
 } from './worktree-sidebar-drag-autoscroll'
 import type { WorktreeSidebarDropAnchor } from './worktree-sidebar-drag-geometry'
+import { setCollectionDropHighlight } from './collection-target'
 import {
   WORKTREE_ROW_DRAG_INITIAL_STATE,
   type WorktreePointerDrag,
@@ -66,6 +67,7 @@ export function useWorktreeDragRuntime(args: {
       window.cancelAnimationFrame(drag.frameId)
     }
     drag.preview?.remove()
+    setCollectionDropHighlight(document.body, null)
     worktreePointerDragRef.current = null
     setSidebarPointerDragDocumentStyles(false)
     setDragOverStatus(null)

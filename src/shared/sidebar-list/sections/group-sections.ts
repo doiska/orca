@@ -1,5 +1,10 @@
 import type { Repo } from '../../repository/repo-types'
-import type { WorktreeOccurrencePlan } from '../lineage/worktree-occurrence-plan'
+import type {
+  WorktreeOccurrence,
+  WorktreeOccurrencePlan
+} from '../lineage/worktree-occurrence-plan'
+import type { WorkspaceCollectionTree } from '../../workspace/collections/workspace-collections'
+import { appendCollectionSectionRows } from './collection-sections'
 import type { WorkspaceStatusDefinition, Worktree } from '../../worktree/types'
 import type { ExecutionHostId } from '../../execution-host/execution-host'
 import { getWorkspaceStatusFromGroupKey } from '../../workspace/status/workspace-statuses'
@@ -48,6 +53,8 @@ export type SectionAppendContext = {
   noticeHostContextLabelByRepoId: Map<string, NoticeHostContext> | undefined
   occurrencePlan: WorktreeOccurrencePlan<Worktree>
   folderPairByIdentity?: ReadonlyMap<string, RenderableFolderWorkspace>
+  /** User-made folders; only project grouping nests rows in them. */
+  collectionTree?: WorkspaceCollectionTree
 }
 
 const EMPTY_REPOS: readonly Repo[] = []
@@ -214,14 +221,33 @@ export function appendOrderedGroups(
         groupBy === 'repo'
           ? getMixedHostContextLabels(group, repoMap, projectIndex, hostLabelById)
           : undefined
-      appendWorktreeRows(result, repoOf, occurrencePlan, {
-        collapsedGroups,
-        groupDepth: projectGroupDepth,
-        sectionKey: key,
-        hostContextLabelByRepoId,
-        hostContextLabelByWorktreeIdentity: mixedWorktreeHostContextLabels,
-        folderPairByIdentity: ctx.folderPairByIdentity
-      })
+      const appendRows = (
+        groupDepth: number,
+        includeOccurrence?: (occurrence: WorktreeOccurrence<Worktree>) => boolean
+      ): void =>
+        appendWorktreeRows(result, repoOf, occurrencePlan, {
+          collapsedGroups,
+          groupDepth,
+          sectionKey: key,
+          hostContextLabelByRepoId,
+          hostContextLabelByWorktreeIdentity: mixedWorktreeHostContextLabels,
+          folderPairByIdentity: ctx.folderPairByIdentity,
+          includeOccurrence
+        })
+      if (groupBy === 'repo' && repo && ctx.collectionTree) {
+        appendCollectionSectionRows({
+          result,
+          tree: ctx.collectionTree,
+          projectId: repo.id,
+          sectionKey: key,
+          projectDepth: projectGroupDepth,
+          collapsedGroups,
+          plan: occurrencePlan,
+          appendRows
+        })
+      } else {
+        appendRows(projectGroupDepth)
+      }
     }
   }
 }

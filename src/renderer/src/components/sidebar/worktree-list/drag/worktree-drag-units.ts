@@ -12,7 +12,7 @@ export type WorktreeDragUnitGroup = WorktreeDragGroup & {
 
 type WorktreeDragUnitRow =
   | { type: 'host-header'; key: string }
-  | { type: 'header'; key: string }
+  | { type: 'header'; key: string; workspaceCollection?: unknown }
   | {
       type: 'item'
       worktree: { id: string; hostId?: ExecutionHostId }
@@ -41,6 +41,10 @@ export function getWorktreeDragUnitGroups(
   for (const row of rows) {
     if (row.type === 'host-header') {
       hostHeaderKey = row.key
+      continue
+    }
+    // Workspace folders sit inside one project drag group, like getWorktreeDragGroups.
+    if (row.type === 'header' && row.workspaceCollection) {
       continue
     }
     if (row.type === 'header') {

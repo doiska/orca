@@ -35,6 +35,11 @@ import { renderWorktreeSectionHeaderRow } from './SectionHeader'
 import { getCollapsibleSectionHeaderKeys } from './header-event-guards'
 import type { SectionHeaderRowContext } from './section-header-row-context'
 import type { WorktreeRowDragState } from '../drag/row-state'
+import {
+  COLLECTION_FRAME_BOTTOM_PADDING,
+  COLLECTION_FRAME_RIGHT_PADDING,
+  CollectionFrame
+} from './CollectionFrame'
 import type { Translate } from '@/i18n/use-translate'
 
 export type WorktreeVirtualRowContext = {
@@ -244,8 +249,16 @@ export function renderWorktreeVirtualRow(
       <div
         className="relative"
         data-worktree-lineage-row={frame.guides ? '' : undefined}
-        style={{ paddingTop: frame.before, paddingBottom: frame.closing + frame.after }}
+        style={{
+          paddingTop: frame.before,
+          paddingBottom:
+            frame.closing +
+            frame.after +
+            (!folder && row.collectionBlock?.closes ? COLLECTION_FRAME_BOTTOM_PADDING : 0),
+          paddingRight: !folder && row.collectionBlock ? COLLECTION_FRAME_RIGHT_PADDING : undefined
+        }}
       >
+        {folder ? null : <CollectionFrame block={row.collectionBlock} />}
         {frame.guides && (
           <LineageGuides
             guides={frame.guides}

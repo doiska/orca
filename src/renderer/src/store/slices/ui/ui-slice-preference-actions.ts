@@ -1,3 +1,4 @@
+import { createWorkspaceCollectionActions } from './ui-slice-workspace-collections'
 import {
   DEFAULT_STATUS_BAR_USAGE_FORMAT,
   normalizeStatusBarUsageFormat
@@ -245,6 +246,7 @@ export function createUiPreferenceActions(set: UISliceSet, get: UISliceGet): Par
       set({ workspaceStatuses: normalized })
     },
     ...createHostWorkspaceStatusActions(set, get),
+    ...createWorkspaceCollectionActions(set),
 
     workspaceBoardOpacity: 1,
     setWorkspaceBoardOpacity: (opacity) => {

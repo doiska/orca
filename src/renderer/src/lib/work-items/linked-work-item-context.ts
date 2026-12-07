@@ -183,9 +183,11 @@ export function resolveQuickCreateLinkedWorkItemPrompt(
       > & { linkedContext?: LinkedWorkItemContext })
     | null
     | undefined,
-  note: string
+  note: string,
+  launchPrompt = ''
 ): { prompt: string; draftPrompt: string | null } {
   const trimmedNote = note.trim()
+  const trimmedLaunchPrompt = launchPrompt.trim()
   const linearBlock = isLinearWorkItemReference(linkedWorkItem)
     ? buildLinearLaunchContextBlock({
         provider: linkedWorkItem?.provider,
@@ -201,6 +203,13 @@ export function resolveQuickCreateLinkedWorkItemPrompt(
     : linkedUrl
       ? [trimmedNote, linkedUrl].filter(Boolean).join('\n\n')
       : null
+  if (trimmedLaunchPrompt) {
+    // A typed prompt is the instruction, so it submits with any linked context instead of drafting.
+    return {
+      prompt: [trimmedLaunchPrompt, draftPrompt].filter(Boolean).join('\n\n'),
+      draftPrompt: null
+    }
+  }
   const isLinearTypedOnly = linkedWorkItem?.number === 0 && Boolean(trimmedNote) && !draftPrompt
   return {
     prompt: isLinearTypedOnly ? trimmedNote : '',

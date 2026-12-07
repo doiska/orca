@@ -108,7 +108,8 @@ export function expandGroupsForWorktreeReveal(
   for (const groupKey of getWorktreeRevealCollapsedGroupKeys({
     ...args,
     worktree: targetWorktree,
-    hostScopedGroups
+    hostScopedGroups,
+    workspaceCollections: useAppStore.getState().workspaceCollections
   })) {
     args.toggleGroup(groupKey)
   }

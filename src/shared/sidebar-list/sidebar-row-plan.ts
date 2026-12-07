@@ -55,6 +55,7 @@ import { appendImportedWorktreeLines } from './sections/imported-worktree-lines'
 import { withRepoSectionDisplayLabels } from './sections/project-section-order'
 import { buildSidebarOccurrenceSections } from './sections/sidebar-row-plan-sections'
 import type { WorkspaceSortBy } from '../workspace-view/workspace-row-sort'
+import { getSectionCollectionTree } from './sections/collection-sections'
 
 /** Everything the row builder reads. Pure data: no store, clock or client-specific state. */
 export type SidebarRowPlanInputs = {
@@ -89,6 +90,8 @@ export type SidebarRowPlanInputs = {
   hiddenProjects?: HiddenProjects
   /** Group by Host: no Pinned/All headers, no rows for collapsed hosts (hostWorkspaceCounts counts them). */
   omitLaneHeaders?: boolean
+  /** User-made folders that nest a project's rows under Group by Project. */
+  workspaceCollections?: Parameters<typeof getSectionCollectionTree>[1]
 }
 
 const EMPTY_PENDING_BY_REPO = new Map<string, PendingCreationRef[]>()
@@ -134,6 +137,7 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
   }
 
   const projectGroupPaths = getProjectGroupOccurrencePaths(projectGroups)
+  const collectionTree = getSectionCollectionTree(groupBy, inputs.workspaceCollections)
   // Folder rows are occurrences too, so a folder parent nests its children like any other row.
   const folders = getSidebarFolderOccurrences(renderableFolderWorkspaces, inputs.hiddenProjects)
   const lineageChildren = inputs.nestLineage
@@ -292,7 +296,8 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
       mixedWorktreeHostContextLabels,
       noticeHostContextLabelByRepoId,
       occurrencePlan,
-      folderPairByIdentity: folders.pairByIdentity
+      folderPairByIdentity: folders.pairByIdentity,
+      collectionTree
     }
 
     if (groupBy !== 'repo' || projectGroups.length === 0) {

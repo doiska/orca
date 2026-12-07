@@ -1,3 +1,4 @@
+import { normalizeWorkspaceCollections } from '../../../shared/workspace/collections/workspace-collections'
 import { normalizeGitGraphFilters } from '../../../shared/git/history/git-graph-filters'
 import { normalizeExplorerDisplayRootByWorktree } from '../../../shared/file-listing/file-explorer-display-root'
 import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
@@ -158,6 +159,11 @@ export function updatePersistedUI(
       sanitizedUpdates.workspaceStatuses !== undefined
         ? normalizeWorkspaceStatuses(sanitizedUpdates.workspaceStatuses)
         : normalizeWorkspaceStatuses(operations.state.ui?.workspaceStatuses),
+    workspaceCollections: normalizeWorkspaceCollections(
+      sanitizedUpdates.workspaceCollections !== undefined
+        ? sanitizedUpdates.workspaceCollections
+        : operations.state.ui?.workspaceCollections
+    ),
     workspaceBoardOpacity: clampWorkspaceBoardOpacity(
       sanitizedUpdates.workspaceBoardOpacity ?? operations.state.ui?.workspaceBoardOpacity
     ),

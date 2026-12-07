@@ -38,6 +38,8 @@ export type ComposerModalData = {
   telemetrySource?: WorkspaceCreateTelemetrySource
   contextualTourSource?: string
   setupGuideTourRequestId?: string
+  /** Create with the defaults without showing the composer unless it needs the user. */
+  autoCreate?: boolean
 }
 
 export function hasComposerModalUnsavedDraft(

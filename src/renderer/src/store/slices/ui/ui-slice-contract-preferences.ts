@@ -1,3 +1,4 @@
+import type { WorkspaceCollection } from '../../../../../shared/workspace/collections/workspace-collections'
 import type { RetainedUpdateTarget } from './retained-update-target'
 import type { StatusBarUsageFormat } from '../../../../../shared/status-bar/status-bar-usage-format'
 import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
@@ -133,6 +134,8 @@ export type UISlicePreferences = {
   setAgentActivityDisplayMode: (mode: AgentActivityDisplayMode) => void
   workspaceStatuses: WorkspaceStatusDefinition[]
   setWorkspaceStatuses: (statuses: WorkspaceStatusDefinition[]) => void
+  workspaceCollections: WorkspaceCollection[]
+  setWorkspaceCollections: (collections: readonly WorkspaceCollection[]) => void
   /** Each paired runtime host's own columns, keyed by environment id; never persisted locally. */
   hostWorkspaceStatuses: Readonly<Record<string, readonly WorkspaceStatusDefinition[]>>
   fetchHostWorkspaceStatuses: (environmentId: string) => Promise<void>

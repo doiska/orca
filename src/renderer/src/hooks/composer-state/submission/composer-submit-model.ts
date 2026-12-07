@@ -41,6 +41,8 @@ export type PreparedQuickSubmit = QuickSubmitSource & {
   createDisplayName: string | undefined
   pendingFirstAgentMessageRename: boolean
   trimmedNote: string
+  /** The typed agent prompt, trimmed; empty when none. */
+  launchPrompt: string
 }
 
 export type ComposerSubmitModel = {

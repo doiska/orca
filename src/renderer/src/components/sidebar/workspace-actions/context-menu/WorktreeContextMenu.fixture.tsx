@@ -2,6 +2,7 @@ import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { ConfirmationDialogProvider } from '../../../dismiss/confirmation/confirmation-dialog'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
+import type { WorkspaceCollection } from '../../../../../../shared/workspace/collections/workspace-collections'
 import type { ProjectGroup } from '../../../../../../shared/project/groups/project-group-types'
 import WorktreeContextMenu from './WorktreeContextMenu'
 
@@ -47,14 +48,21 @@ const childWorktree: Worktree = {
 function menuFixture(
   fixtureRepo: Repo,
   fixtureWorktree: Worktree = worktree,
-  extra: { children?: Worktree[]; projectGroups?: ProjectGroup[] } = {}
+  extra: {
+    children?: Worktree[]
+    projectGroups?: ProjectGroup[]
+    workspaceCollections?: WorkspaceCollection[]
+    openSubmenu?: string
+  } = {}
 ) {
+  const openSubmenu = extra.openSubmenu ?? (extra.projectGroups ? 'Project Group' : undefined)
   const children = extra.children ?? []
   return defineFixture({
-    width: extra.projectGroups ? 720 : 360,
+    width: openSubmenu ? 720 : 360,
     store: {
       repos: [fixtureRepo],
       projectGroups: extra.projectGroups ?? [],
+      workspaceCollections: extra.workspaceCollections ?? [],
       worktreesByRepo: { [fixtureRepo.id]: [fixtureWorktree, ...children] },
       worktreeLineageById: Object.fromEntries(
         children.map((child) => [
@@ -89,13 +97,13 @@ function menuFixture(
           clientY: 40
         })
       )
-      if (extra.projectGroups) {
+      if (openSubmenu) {
         await new Promise(requestAnimationFrame)
         const trigger = Array.from(
           frame.ownerDocument.querySelectorAll<HTMLElement>(
             '[data-slot="dropdown-menu-sub-trigger"]'
           )
-        ).find((item) => item.textContent === 'Project Group')
+        ).find((item) => item.textContent === openSubmenu)
         trigger?.focus()
         trigger?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
       }
@@ -170,3 +178,16 @@ export const vmRunning = vmMenuFixture('running')
 export const vmSuspended = vmMenuFixture('suspended')
 export const vmResumeFailed = vmMenuFixture('resume_failed')
 export const vmWaking = vmMenuFixture('suspended', true)
+
+export const moveToFolder = menuFixture(
+  repo,
+  { ...worktree, collectionId: 'combat' },
+  {
+    openSubmenu: 'Move to Folder',
+    workspaceCollections: [
+      { id: 'era-1', projectId: repo.id, parentId: null, name: 'Era 1', order: 0 },
+      { id: 'era-2', projectId: repo.id, parentId: null, name: 'Era 2', order: 1 },
+      { id: 'combat', projectId: repo.id, parentId: 'era-2', name: 'Combat', order: 0 }
+    ]
+  }
+)

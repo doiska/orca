@@ -1,3 +1,4 @@
+import type { WorkspaceCollection } from '../../../../../../shared/workspace/collections/workspace-collections'
 import { useMemo } from 'react'
 import type { WorktreeOccurrencePlan } from '../../../../../../shared/sidebar-list/lineage/worktree-occurrence-plan'
 import { getWorktreeRevealCollapsedGroupKeys } from '../navigation/worktree-reveal-group-keys'
@@ -35,6 +36,7 @@ export function useEffectiveCollapsedGroups(args: {
   projectGrouping: ProjectGroupingModel
   folderWorkspaces: readonly FolderWorkspace[]
   defaultHostId: ExecutionHostId
+  workspaceCollections?: readonly WorkspaceCollection[]
 }): Set<string> {
   const {
     occurrencePlan,
@@ -54,7 +56,8 @@ export function useEffectiveCollapsedGroups(args: {
     projectGroups,
     projectGrouping,
     folderWorkspaces,
-    defaultHostId
+    defaultHostId,
+    workspaceCollections
   } = args
   return useMemo(() => {
     if (!agentSendTargetWorktreeId) {
@@ -95,7 +98,8 @@ export function useEffectiveCollapsedGroups(args: {
       prCache,
       workspaceStatuses,
       projectGroups,
-      projectGrouping
+      projectGrouping,
+      workspaceCollections
     })) {
       next.delete(groupKey)
     }
@@ -118,6 +122,7 @@ export function useEffectiveCollapsedGroups(args: {
     worktreeLineageById,
     worktreeMap,
     folderWorkspaces,
-    defaultHostId
+    defaultHostId,
+    workspaceCollections
   ])
 }

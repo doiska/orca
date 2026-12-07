@@ -24,6 +24,10 @@ export function getWorktreeDragGroups(rows: HostSectionRow[]): WorktreeDragGroup
 
   for (let i = 0; i < rows.length; i += 1) {
     const row = rows[i]
+    // A workspace folder is a view inside its project: the project stays one drag group.
+    if (row.type === 'header' && row.workspaceCollection) {
+      continue
+    }
     if (row.type === 'header') {
       currentKey = row.key
       currentIds = null
@@ -97,6 +101,9 @@ export function getWorktreeDragIndexes(rows: readonly HostSectionRow[]): {
     const row = rows[i]
     if (row.type === 'host-header') {
       hostHeaderKey = row.key
+      continue
+    }
+    if (row.type === 'header' && row.workspaceCollection) {
       continue
     }
     if (row.type === 'header') {

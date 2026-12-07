@@ -348,6 +348,34 @@
     },
     "agentMarkStack": {
       "summary": "{{agents}} · {{status}}"
+    },
+    "workspaceCollection": {
+      "newSubfolderTitle": "New Subfolder",
+      "newFolderTitle": "New Folder",
+      "renameTitle": "Rename Folder",
+      "description": "Folders group this project's workspaces in the sidebar. Nothing on disk changes.",
+      "nameLabel": "Folder Name",
+      "create": "Create",
+      "save": "Save",
+      "actions": "Folder actions for {{name}}",
+      "newSubfolder": "New Subfolder…",
+      "rename": "Rename…",
+      "delete": "Delete Folder",
+      "moveTo": "Move to Folder",
+      "removeFromFolder": "Remove from Folder",
+      "newFolderWithSelection": "New Folder…",
+      "newFolderInProject": "New Workspace Folder…",
+      "colors": {
+        "red": "Red",
+        "orange": "Orange",
+        "yellow": "Yellow",
+        "green": "Green",
+        "teal": "Teal",
+        "purple": "Purple",
+        "pink": "Pink"
+      },
+      "color": "Color",
+      "colorAutomatic": "Automatic"
     }
   },
   "app": {
@@ -3204,7 +3232,8 @@
                     "pr": {
                       "suppression": "Update the remote runtime to unlink GitHub pull requests"
                     }
-                  }
+                  },
+                  "collection": "Update the remote runtime to move this workspace into a folder"
                 }
               }
             }
@@ -25511,6 +25540,10 @@
         "yamlSource": "orca.yaml",
         "bothSources": "orca.yaml + local",
         "localSource": "local settings"
+      },
+      "prompt": {
+        "label": "Prompt",
+        "placeholder": "What should the agent do? Enter to create, Shift+Enter for a new line."
       }
     },
     "JiraIssueWorkspace": {

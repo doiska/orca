@@ -142,7 +142,8 @@ export function computeRenderedSidebarRows(
     pinnedDisplayPolicy,
     filterRepoIds: state.filterRepoIds,
     hiddenProjects,
-    omitLaneHeaders: groupBy === 'host'
+    omitLaneHeaders: groupBy === 'host',
+    workspaceCollections: state.workspaceCollections
   })
 
   // Build the host registry only when sections may affect order; zero/one-host cases still safely no-op.

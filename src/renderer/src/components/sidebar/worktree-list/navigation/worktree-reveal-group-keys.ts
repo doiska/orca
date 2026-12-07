@@ -20,6 +20,11 @@ import {
 import { planSidebarRows } from '../../../../../../shared/sidebar-list/sidebar-row-plan'
 import type { SidebarLineageParentIdentities } from '../../../../../../shared/sidebar-list/lineage/worktree-lineage-projection'
 import { createSidebarPRGroupReader } from '../grouping/pr-group-key'
+import {
+  buildWorkspaceCollectionTree,
+  getWorkspaceCollectionGroupKey,
+  type WorkspaceCollection
+} from '../../../../../../shared/workspace/collections/workspace-collections'
 
 export function getWorktreeRevealCollapsedGroupKeys(args: {
   occurrencePlan?: WorktreeOccurrencePlan<Worktree>
@@ -40,6 +45,7 @@ export function getWorktreeRevealCollapsedGroupKeys(args: {
   workspaceStatuses: readonly WorkspaceStatusDefinition[]
   projectGroups: readonly ProjectGroup[]
   projectGrouping?: ProjectGroupingModel
+  workspaceCollections?: readonly WorkspaceCollection[]
 }): string[] {
   const hostId = getWorktreeExecutionHostId(
     args.worktree,
@@ -88,6 +94,14 @@ export function getWorktreeRevealCollapsedGroupKeys(args: {
     keys.push(
       `host:${getWorktreeExecutionHostId(root, args.repoMap.get(root.repoId), args.defaultHostId)}`
     )
+  }
+  // Folders sit inside the project section; a nested row sits in its lineage root's folder.
+  if (args.groupBy === 'repo' && root.collectionId && args.workspaceCollections?.length) {
+    const tree = buildWorkspaceCollectionTree(args.workspaceCollections)
+    const folderId = tree.resolve(root.repoId, root.collectionId)
+    for (const id of folderId ? tree.ancestry(folderId) : []) {
+      keys.push(getWorkspaceCollectionGroupKey(id))
+    }
   }
   let path: typeof occurrence.sectionPath | undefined = occurrence.sectionPath
   while (path) {
