@@ -4,6 +4,10 @@ name: Fork Windows Installer
 # The runner brings Rust and MSVC, which local Windows machines may lack.
 
 on:
+  # Dispatch needs the workflow on the default branch, so feature pushes build too.
+  push:
+    branches:
+      - feat/sidebar-worktree-folders
   workflow_dispatch:
     inputs:
       version:
@@ -23,7 +27,7 @@ jobs:
     env:
       ORCA_BACKGROUND_LAUNCH: '1'
       NODE_OPTIONS: --max-old-space-size=4096
-      ORCA_LOCAL_BUILD_VERSION: ${{ inputs.version }}
+      ORCA_LOCAL_BUILD_VERSION: ${{ inputs.version || '1.4.292' }}
 
     steps:
       - name: Checkout
@@ -76,7 +80,7 @@ jobs:
       - name: Upload installer
         uses: actions/upload-artifact@v7
         with:
-          name: orca-windows-setup-${{ inputs.version }}
+          name: orca-windows-setup-${{ inputs.version || '1.4.292' }}
           path: dist/orca-windows-setup.exe
           if-no-files-found: error
           retention-days: 7
