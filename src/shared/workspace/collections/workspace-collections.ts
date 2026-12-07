@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
 import { REPO_COLORS, normalizeRepoBadgeColor } from '../../repository/appearance/repo-badge-color'
