@@ -24,7 +24,8 @@ const workspace = (
   id: string,
   displayName: string,
   minutesAgo: number,
-  collectionId?: string
+  collectionId?: string,
+  workspaceStatus?: Worktree['workspaceStatus']
 ): Worktree => ({
   id: `${REPO.id}::/work/${id}`,
   repoId: REPO.id,
@@ -43,7 +44,8 @@ const workspace = (
   isPinned: false,
   sortOrder: 0,
   lastActivityAt: Date.now() - minutesAgo * 60_000,
-  ...(collectionId ? { collectionId } : {})
+  ...(collectionId ? { collectionId } : {}),
+  ...(workspaceStatus ? { workspaceStatus } : {})
 })
 
 const COLLECTIONS: WorkspaceCollection[] = [
@@ -57,9 +59,9 @@ const WORKSPACES = [
   workspace('legacy-login', 'Legacy login', 900, 'era-1'),
   workspace('hit-detection', 'Hit detection', 3, 'combat'),
   workspace('parry-window', 'Parry window', 8, 'combat'),
-  workspace('stagger', 'Stagger tuning', 30, 'combat'),
+  workspace('stagger', 'Stagger tuning', 30, 'combat', 'completed'),
   workspace('stack-split', 'Stack split', 12, 'inventory'),
-  workspace('era-2-balance', 'Balance pass', 45, 'era-2'),
+  workspace('era-2-balance', 'Balance pass', 45, 'era-2', 'completed'),
   workspace('ci-cache', 'CI cache', 5)
 ]
 
@@ -71,7 +73,7 @@ function Sidebar(): React.JSX.Element {
       <div
         data-sidebar-window=""
         className="flex flex-col overflow-hidden bg-worktree-sidebar text-worktree-sidebar-foreground"
-        style={{ height: 560 }}
+        style={{ height: 640 }}
       >
         <SidebarHeader collapsible onWorkspaceBoardMenuOpenChange={() => {}} />
         <div className="flex min-h-0 flex-1 flex-col">
@@ -115,7 +117,8 @@ export const nestedFoldersCardsV2 = defineFixture({
   })
 })
 
-export const statusGroupingIgnoresFolders = defineFixture({
+// Each status lane gathers its own workspaces by folder; folders empty in a lane stay out of it.
+export const statusGroupingWithFolders = defineFixture({
   width: 320,
   setup: () => stubBots([]),
   store: store({ groupBy: 'workspace-status' }),

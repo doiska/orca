@@ -4,7 +4,7 @@ import type {
   WorktreeOccurrencePlan
 } from '../lineage/worktree-occurrence-plan'
 import type { WorkspaceCollectionTree } from '../../workspace/collections/workspace-collections'
-import { appendCollectionSectionRows } from './collection-sections'
+import { appendCollectionSectionRows, appendLaneCollectionRows } from './collection-sections'
 import type { WorkspaceStatusDefinition, Worktree } from '../../worktree/types'
 import type { ExecutionHostId } from '../../execution-host/execution-host'
 import { getWorkspaceStatusFromGroupKey } from '../../workspace/status/workspace-statuses'
@@ -241,6 +241,16 @@ export function appendOrderedGroups(
           projectId: repo.id,
           sectionKey: key,
           projectDepth: projectGroupDepth,
+          collapsedGroups,
+          plan: occurrencePlan,
+          appendRows
+        })
+      } else if (groupBy === 'workspace-status' && ctx.collectionTree) {
+        appendLaneCollectionRows({
+          result,
+          tree: ctx.collectionTree,
+          sectionKey: key,
+          laneDepth: projectGroupDepth,
           collapsedGroups,
           plan: occurrencePlan,
           appendRows

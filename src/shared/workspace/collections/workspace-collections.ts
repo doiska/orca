@@ -47,8 +47,10 @@ export const MAX_WORKSPACE_COLLECTION_NAME_LENGTH = 64
 const MAX_WORKSPACE_COLLECTIONS = 500
 const WORKSPACE_COLLECTION_GROUP_PREFIX = 'workspace-collection:'
 
-export function getWorkspaceCollectionGroupKey(collectionId: string): string {
-  return `${WORKSPACE_COLLECTION_GROUP_PREFIX}${collectionId}`
+/** A lane-scoped key lets the same folder collapse independently in each status lane. */
+export function getWorkspaceCollectionGroupKey(collectionId: string, scopeKey?: string): string {
+  const key = `${WORKSPACE_COLLECTION_GROUP_PREFIX}${collectionId}`
+  return scopeKey ? `${scopeKey}>${key}` : key
 }
 
 export function getWorkspaceCollectionIdFromGroupKey(key: string): string | null {

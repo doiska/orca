@@ -95,12 +95,22 @@ export function getWorktreeRevealCollapsedGroupKeys(args: {
       `host:${getWorktreeExecutionHostId(root, args.repoMap.get(root.repoId), args.defaultHostId)}`
     )
   }
-  // Folders sit inside the project section; a nested row sits in its lineage root's folder.
-  if (args.groupBy === 'repo' && root.collectionId && args.workspaceCollections?.length) {
+  // Folders sit inside the project section, or inside each status lane under a lane-scoped key; a nested row sits in its lineage root's folder.
+  if (root.collectionId && args.workspaceCollections?.length) {
     const tree = buildWorkspaceCollectionTree(args.workspaceCollections)
-    const folderId = tree.resolve(root.repoId, root.collectionId)
+    let lane = occurrence.sectionPath
+    while (lane.parent) {
+      lane = lane.parent
+    }
+    const folderId =
+      args.groupBy === 'repo'
+        ? tree.resolve(root.repoId, root.collectionId)
+        : args.groupBy === 'workspace-status' && tree.byId.has(root.collectionId)
+          ? root.collectionId
+          : null
+    const scope = args.groupBy === 'workspace-status' ? lane.key : undefined
     for (const id of folderId ? tree.ancestry(folderId) : []) {
-      keys.push(getWorkspaceCollectionGroupKey(id))
+      keys.push(getWorkspaceCollectionGroupKey(id, scope))
     }
   }
   let path: typeof occurrence.sectionPath | undefined = occurrence.sectionPath

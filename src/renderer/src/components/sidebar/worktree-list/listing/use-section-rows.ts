@@ -150,8 +150,8 @@ export function useSidebarSectionRows(args: SectionRowsArgs) {
   const prCacheForPlan = args.groupBy === 'pr-status' ? args.prCache : null
   const workspaceStatusesForPlan =
     args.groupBy === 'workspace-status' ? args.workspaceStatuses : EMPTY_WORKSPACE_STATUSES
-  const allWorkspaceCollections = useAppStore((s) => s.workspaceCollections)
-  const workspaceCollections = args.groupBy === 'repo' ? allWorkspaceCollections : undefined
+  // The row plan keeps folders only for the groupings that draw them.
+  const workspaceCollections = useAppStore((s) => s.workspaceCollections)
   const rowPlan = useMemo(
     () =>
       planSidebarRows({
